@@ -293,10 +293,16 @@ class Mocker(MockerCore):
     def copy(self):
         """Returns an exact copy of current mock
         """
+        session = None
+        if not isinstance(self._mock_target, type):
+            session = self._mock_target
+
         m = type(self)(
             kw=self._kw,
+            session=session,
             real_http=self.real_http,
-            case_sensitive=self.case_sensitive
+            case_sensitive=self.case_sensitive,
+            json_encoder=self._json_encoder
         )
         return m
 
