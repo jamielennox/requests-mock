@@ -146,6 +146,16 @@ class _RequestObjectProxy(object):
     def text(self):
         body = self.body
 
+        if (hasattr(body, 'read') and hasattr(body, 'seek') and
+                hasattr(body, 'tell')):
+            seekable = getattr(body, 'seekable', None)
+            if seekable is None or seekable():
+                position = body.tell()
+                try:
+                    body = body.read()
+                finally:
+                    self.body.seek(position)
+
         if isinstance(body, bytes):
             body = body.decode('utf-8')
 

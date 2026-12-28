@@ -10,6 +10,7 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import io
 import uuid
 
 import requests
@@ -137,3 +138,16 @@ class RequestTests(base.TestCase):
     def test_empty_query_string(self):
         req = self.do_request(url='https://host.example.com/path?key')
         self.assertEqual([''], req.qs['key'])
+
+    def test_text_with_streaming_body(self):
+        body = io.BytesIO(b'foo')
+        req = self.do_request(method='POST', data=body)
+        self.assertEqual('foo', req.text)
+        # reading the text should not consume the stream
+        self.assertEqual(0, body.tell())
+        self.assertEqual('foo', req.text)
+
+    def test_json_with_streaming_body(self):
+        req = self.do_request(method='POST',
+                              data=io.BytesIO(b'{"a": 1}'))
+        self.assertEqual({'a': 1}, req.json())
