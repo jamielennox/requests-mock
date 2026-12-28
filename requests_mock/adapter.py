@@ -285,6 +285,12 @@ class Adapter(BaseAdapter, _RequestHistoryTracker):
             if json_encoder is not None:
                 kwargs['json_encoder'] = json_encoder
             response_list = [] if real_http else [kwargs]
+        elif json_encoder is not None:
+            response_list = [
+                dict(response, json_encoder=json_encoder)
+                if 'json_encoder' not in response else response
+                for response in response_list
+            ]
 
         # NOTE(jamielennox): case_sensitive is not present as a kwarg because i
         # think there would be an edge case where the adapter and register_uri
