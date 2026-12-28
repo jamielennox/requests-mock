@@ -322,11 +322,16 @@ class MockerTests(base.TestCase):
         self.assertIs(m.last_request, matcher.last_request)
 
     def test_copy(self):
-        mocker = requests_mock.mock(kw='foo', real_http=True)
+        session = requests.Session()
+        mocker = requests_mock.mock(kw='foo', real_http=True,
+                                    session=session,
+                                    json_encoder=json.JSONEncoder)
         copy_of_mocker = mocker.copy()
         self.assertIsNot(copy_of_mocker, mocker)
         self.assertEqual(copy_of_mocker._kw, mocker._kw)
         self.assertEqual(copy_of_mocker.real_http, mocker.real_http)
+        self.assertIs(copy_of_mocker._mock_target, session)
+        self.assertEqual(copy_of_mocker._json_encoder, json.JSONEncoder)
 
     @requests_mock.mock()
     def test_reset_mock_reverts_call_count(self, request_mock):
