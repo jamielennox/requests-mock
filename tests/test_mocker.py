@@ -617,6 +617,24 @@ class MockerHttpMethodsTests(base.TestCase):
             res = requests.get("http://test")
             self.assertEqual(test_val, res.text)
 
+    def test_with_json_encoder_on_mocker_response_list(self):
+        class MyJsonEncoder(json.JSONEncoder):
+            def encode(s, o):
+                return 'from mocker'
+
+        class OtherJsonEncoder(json.JSONEncoder):
+            def encode(s, o):
+                return 'from response'
+
+        with requests_mock.Mocker(json_encoder=MyJsonEncoder) as m:
+            m.get("http://test", [
+                {"json": {"a": "b"}},
+                {"json": {"a": "b"}, "json_encoder": OtherJsonEncoder},
+            ])
+            self.assertEqual('from mocker', requests.get("http://test").text)
+            self.assertEqual('from response',
+                             requests.get("http://test").text)
+
     @requests_mock.mock()
     def test_with_json_encoder_on_endpoint(self, m):
         test_val = 'hello world'
